@@ -143,4 +143,18 @@ class GreedyBustersAgent(BustersAgent):
         livingGhostPositionDistributions = \
             [beliefs for i, beliefs in enumerate(self.ghostBeliefs)
              if livingGhosts[i+1]]
-        "*** YOUR CODE HERE ***"
+        mostLikelyPositions = [dist.argMax()
+                               for dist in livingGhostPositionDistributions]
+        if not mostLikelyPositions:
+            return Directions.STOP
+
+        bestAction = Directions.STOP
+        bestDistance = float('inf')
+        for action in legal:
+            successorPosition = Actions.getSuccessor(pacmanPosition, action)
+            closest = min(self.distancer.getDistance(successorPosition, ghostPos)
+                          for ghostPos in mostLikelyPositions)
+            if closest < bestDistance:
+                bestDistance = closest
+                bestAction = action
+        return bestAction
