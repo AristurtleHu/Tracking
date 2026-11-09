@@ -75,8 +75,11 @@ class DiscreteDistribution(dict):
         >>> empty
         {}
         """
-        "*** YOUR CODE HERE ***"
-        raiseNotDefined()
+        total = self.total()
+        if total == 0:
+            return
+        for key in self.keys():
+            self[key] /= total
 
     def sample(self):
         """
@@ -99,8 +102,18 @@ class DiscreteDistribution(dict):
         >>> round(samples.count('d') * 1.0/N, 1)
         0.0
         """
-        "*** YOUR CODE HERE ***"
-        raiseNotDefined()
+        total = self.total()
+        r = random.random() * total
+        cumulative = 0.0
+        for key, value in self.items():
+            cumulative += value
+            if r < cumulative:
+                return key
+        # Fallback for floating point round-off: return the last positive key.
+        for key in reversed(list(self.keys())):
+            if self[key] > 0:
+                return key
+        return None
 
 
 class InferenceModule:
